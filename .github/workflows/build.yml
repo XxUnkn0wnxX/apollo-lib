@@ -1,14 +1,7 @@
 name: Build binaries
 
 on:
-  push:
-    branches:
-      - develop
-  pull_request:
-    branches:
-      - develop
-  repository_dispatch:
-    types: [run_build]
+  workflow_call:
 
 jobs:
   build:

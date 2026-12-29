@@ -1,37 +1,37 @@
 # Fork-specific changes
 
 This fork follows [bucanero/apollo-lib](https://github.com/bucanero/apollo-lib).
-`main` mirrors upstream. Intentional fork changes and this document belong on
-`develop` only.
+`develop` is the default branch. It carries the fork's workflow changes and
+this document. `upstream-main` mirrors upstream's `main` exactly.
 
-## Workflow branch filters
+## GitHub Actions
 
-The current fork-specific configuration changes are limited to these workflows:
+| Event | Tests | CLI and WebAssembly builds |
+| --- | --- | --- |
+| Push to `develop` or pull request targeting it | Yes | Yes |
+| Push to `upstream-main` or pull request targeting it | Yes | No |
+| `run_build` repository dispatch on the default branch | Yes | Yes |
 
-- [Build binaries](.github/workflows/build.yml)
-- [Run tests](.github/workflows/tests.yml)
-- [Build WebAssembly](.github/workflows/build-wasm.yml)
+[Develop builds](.github/workflows/develop-builds.yml) calls the existing
+[CLI](.github/workflows/build.yml) and [WebAssembly](.github/workflows/build-wasm.yml)
+jobs from the same commit. Their build steps, platform checks, Node tests and
+artifact uploads follow upstream. Keep the mbedTLS download in `build.yml`
+because `build-apollo.zsh` reads the URL there.
 
-Each workflow adds the following filters so pushes run on `develop` and pull
-requests run when they target `develop`:
+[Run tests](.github/workflows/tests.yml) retains the native, PowerPC and
+save-sample jobs. On `develop` the push and pull request filters target
+`develop`. The mirror keeps upstream's unfiltered triggers.
 
-```yaml
-push:
-  branches:
-    - develop
-pull_request:
-  branches:
-    - develop
-```
-
-All other content in these workflows matches upstream, including
-`repository_dispatch` with the `run_build` event type, jobs, build commands,
-test commands, and artifacts. All other workflow files also match upstream.
-There are currently no fork-specific source-code or test-implementation changes.
+**Fork settings matter.** Keep the standalone `build.yml` and `build-wasm.yml`
+workflows disabled in GitHub Actions. The mirror contains upstream's original
+triggers, so enabling either workflow there would also build mirror pushes.
+Keep `develop-builds.yml` and `tests.yml` enabled. Windows builds and Sphinx
+documentation remain disabled.
 
 ## Maintenance
 
-When merging upstream into `develop`, preserve these branch filters and update
-this document if the intentional differences change. Keep `main` aligned with
-upstream; start upstream contribution branches from `main` so this document and
-the fork-specific filters remain on `develop`.
+Fast-forward `upstream-main` from `upstream/main` and push it to
+`origin/upstream-main`. Merge the same revision into `develop` and push to
+`origin/develop`. Preserve the reusable workflow triggers and review any new
+upstream workflows for mirror builds. Start upstream contributions from
+`upstream-main` to leave the fork changes out of pull requests.
